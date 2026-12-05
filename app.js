@@ -1,7 +1,7 @@
 // ===== EDIT ME (in GitHub: open this file, click the pencil, change, commit) =====
 const SUPPORT_EMAIL='theacohlans@gmail.com';   // support address
 const YOUTUBE_URL='';                           // paste your YouTube demo link here, e.g. 'https://youtu.be/AbCdEfGhIjK'
-const GALLERY=['01.jpg','02.jpg','03.jpg','04.jpg','05.jpg','06.jpg','07.jpg','08.jpg','09.jpg','10.jpg','11.jpg','12.jpg','13.jpg','14.jpg','15.jpg']; // files in assets/gallery
+const GALLERY=['06.jpg','02.jpg','11.jpg','08.jpg','15.jpg','01.jpg','07.jpg','04.jpg','09.jpg','10.jpg','03.jpg','12.jpg','13.jpg','14.jpg','05.jpg']; // files in assets/gallery
 // =================================================================================
 document.querySelectorAll('[data-mail]').forEach(a=>a.href='mailto:'+SUPPORT_EMAIL);
 // reveal
