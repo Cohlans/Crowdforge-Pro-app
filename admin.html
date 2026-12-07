@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>CrowdForge admin</title><link rel="stylesheet" href="/styles.css">
+<style>
+body{padding-bottom:60px}.wrap{max-width:1280px}.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:22px 0}.top h1{font-size:1.6rem;margin-right:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{display:block;font:800 1.5rem "Bricolage Grotesque"}.stat span{color:var(--mute);font-size:.85rem}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.bar input,.bar select,.issue input,.issue select{padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}.bar input{flex:1 1 220px}
+.btn.s{padding:7px 12px;font-size:.85rem}.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}table.t{margin:0;border:0;border-radius:0;min-width:980px}table.t th,table.t td{padding:10px 12px;font-size:.88rem;text-align:left;vertical-align:top}
+.b{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700}.Active,.Lifetime{background:#12372b;color:#6ff0b6}.Expired{background:#40361a;color:#ffd666}.Revoked{background:#40201f;color:#ff8d8a}
+code.k{font-size:.78rem;word-break:break-all}.mono{font-family:monospace}.acts{display:flex;gap:6px;flex-wrap:wrap}.issue{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.err{color:#ff7a6b}.sub{color:var(--mute);font-size:.8rem}details summary{cursor:pointer;color:var(--wire)}
+</style></head><body><main class="wrap">
+<div id="login" class="card" style="max-width:420px;margin:90px auto"><h2 style="font-size:1.5rem">CrowdForge admin</h2><p class="mute" style="margin:8px 0 16px">Private. Enter your admin password.</p>
+<form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="Admin password" style="width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit"><button class="btn" style="width:100%;margin-top:12px">Sign in</button></form><p class="err" id="le" role="alert"></p></div>
+<div id="app" hidden>
+<div class="top"><h1>Licences and customers</h1><button class="btn ghost s" id="rf">Refresh</button><button class="btn ghost s" id="ex">Export CSV</button><button class="btn ghost s" id="lo">Sign out</button></div>
+<div class="stats" id="stats"></div>
+<details class="issue" style="display:block"><summary>Issue a free licence (reviewers, gifts, fixing a customer)</summary><div class="issue" style="border:0;padding:12px 0 0;margin:0"><input id="ie" type="email" placeholder="Customer email"><select id="ip"><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option><option value="lifetime">Lifetime</option><option value="custom">Custom days</option></select><input id="id" type="number" min="1" max="400" value="30" style="width:90px" title="Days (custom)"><label class="sub"><input id="is" type="checkbox" checked> email it</label><button class="btn s" id="ib">Create</button><span id="im" class="sub"></span></div></details>
+<div class="bar"><input id="q" placeholder="Search email, key or reference"><select id="f"><option value="">All</option><option>Active</option><option>Lifetime</option><option>Expired</option><option>Revoked</option></select></div>
+<p class="err" id="ae" role="alert"></p>
+<div class="tw"><table class="t"><thead><tr><th>Email</th><th>Plan</th><th>Status</th><th>Expires</th><th>Licence key</th><th>Last payment</th><th>Email sent</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="sub" style="margin-top:12px">Keys are tied to the email shown. A key made for one email never works for another. Revoke a customer to switch their Pro off the next time their add-on is online; offline users keep Pro only until their end date.</p>
+</div></main>
+<script>
+let PW=sessionStorage.getItem('cfpw')||'',DATA=[];
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+async function api(body){const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:PW,...body})});const j=await r.json().catch(()=>({error:'Bad reply'}));if(!r.ok)throw new Error(j.error||'Error');return j}
+function money(a,c){return (a/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+c}
+function render(j){DATA=j.customers;const s=j.stats,st=$('stats');st.innerHTML='';
+ [['Customers',s.customers],['Active',s.active],['Expired',s.expired],['Revoked',s.revoked],['Paid payments',s.payments],['Revenue',Object.entries(s.revenue).map(([c,v])=>v.toLocaleString('en-US',{minimumFractionDigits:2})+' '+c).join(' · ')||'0']].forEach(([k,v])=>{const d=el('div','stat');d.append(el('b',0,v),el('span',0,k));st.append(d)});draw()}
+function draw(){const q=$('q').value.trim().toLowerCase(),f=$('f').value,tb=$('rows');tb.innerHTML='';
+ DATA.filter(c=>(!f||c.status===f)&&(!q||(c.email+' '+c.key+' '+c.payments.map(p=>p.ref).join(' ')).toLowerCase().includes(q))).forEach(c=>{
+  const tr=el('tr'),last=c.payments[c.payments.length-1]||{};
+  const e=el('td');e.append(el('div','mono',c.email));if(c.note)e.append(el('div','sub','Note: '+c.note));if(c.cancelled)e.append(el('div','sub','Subscription cancelled (runs to end date)'));
+  const k=el('td'),code=el('code','k',c.key.slice(0,18)+'…');code.title='Click to copy the full key';code.style.cursor='pointer';code.onclick=()=>{navigator.clipboard.writeText(c.key);code.textContent='Copied';setTimeout(()=>code.textContent=c.key.slice(0,18)+'…',1200)};k.append(code);
+  const pd=el('td');pd.append(el('div',0,last.paidAt?last.paidAt.slice(0,10):''),el('div','sub',last.manual?'Gift / manual':money(last.amount||0,last.currency||'')));
+  const det=el('details');det.append(el('summary',0,c.payments.length+' payment'+(c.payments.length>1?'s':'')));c.payments.forEach(p=>det.append(el('div','sub',(p.paidAt||'').slice(0,10)+' · '+p.plan+' · '+(p.manual?'gift':money(p.amount,p.currency))+' · '+p.ref)));pd.append(det);
+  const em=el('td');em.textContent=last.emailed?'✓ sent':'✗ not sent';if(last.emailError)em.append(el('div','sub err',last.emailError));
+  const ac=el('td'),box=el('div','acts');
+  const mk=(t,fn)=>{const b=el('button','btn ghost s',t);b.onclick=fn;box.append(b)};
+  mk('Resend email',()=>act({action:'resend',email:c.email},'Email sent to '+c.email));
+  mk(c.status==='Revoked'?'Restore':'Revoke',()=>{if(c.status==='Revoked'||confirm('Revoke '+c.email+'? Their Pro stops the next time the add-on is online.'))act({action:c.status==='Revoked'?'restore':'revoke',email:c.email})});
+  mk('Note',()=>{const n=prompt('Note for '+c.email,c.note||'');if(n!==null)act({action:'note',email:c.email,note:n})});ac.append(box);
+  const bd=el('span','b '+c.status,c.status);const sd=el('td');sd.append(bd);
+  tr.append(e,el('td',0,c.plan||''),sd,el('td',0,c.expires||'Never'),k,pd,em,ac);tb.append(tr)})}
+async function act(b,msg){$('ae').textContent='';try{const j=await api(b);render(j);if(msg)alert(msg)}catch(x){$('ae').textContent=x.message}}
+async function load(){try{render(await api({action:'list'}));$('login').hidden=true;$('app').hidden=false}catch(x){sessionStorage.removeItem('cfpw');$('login').hidden=false;$('app').hidden=true;$('le').textContent=PW?x.message:''}}
+$('lf').onsubmit=e=>{e.preventDefault();PW=$('pw').value;sessionStorage.setItem('cfpw',PW);load()};
+$('rf').onclick=load;$('lo').onclick=()=>{sessionStorage.removeItem('cfpw');PW='';location.reload()};$('q').oninput=draw;$('f').onchange=draw;
+$('ib').onclick=async()=>{$('im').textContent='';try{const j=await api({action:'issue',email:$('ie').value,plan:$('ip').value,days:$('id').value,send:$('is').checked});render(j);$('im').textContent='Created.';$('ie').value=''}catch(x){$('im').textContent=x.message}};
+$('ex').onclick=()=>{const rows=[['email','plan','status','expires','key','last_paid','amount','currency','reference','emailed']];DATA.forEach(c=>c.payments.forEach(p=>rows.push([c.email,p.plan,c.status,p.expires||'lifetime',c.key,p.paidAt,p.manual?0:p.amount/100,p.currency,p.ref,p.emailed?'yes':'no'])));
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=el('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='crowdforge-licences-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
+if(PW)load();
+</script></body></html>

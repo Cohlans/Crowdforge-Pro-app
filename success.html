@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your CrowdForge Pro licence</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;700&display=swap"><link rel="stylesheet" href="/styles.css">
+<style>code{display:block;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0;font-size:.95rem;user-select:all}</style></head><body>
+<main class="wrap" style="max-width:720px;padding-top:70px;padding-bottom:70px"><div class="card" id="box"><h2>Confirming your payment…</h2></div>
+<p style="margin-top:20px"><a href="/">← Back to CrowdForge Pro</a></p></main>
+<script>
+const box=document.getElementById('box'),ref=new URLSearchParams(location.search).get('reference')||new URLSearchParams(location.search).get('trxref');
+async function go(n){try{const r=await fetch('/api/verify?reference='+encodeURIComponent(ref)),d=await r.json();
+ if(r.status===402&&n<5)return setTimeout(()=>go(n+1),2500);if(!r.ok)throw new Error(d.error);
+ box.innerHTML=`<h2>You're on Pro.</h2><p class="lead">Licence email: <b></b><br>${d.expires?`Valid until ${d.expires}. Renewals send a fresh key.`:'Lifetime licence: this key never expires.'}</p><code id="k"></code><button class="btn" id="c">Copy key</button> <a class="btn ghost" href="/downloads/CrowdForge_V1.0_by_Cohlans_Studios.zip" download>Download add-on</a> <button class="btn ghost" id="sv">Save key as a file</button> <a class="btn ghost" id="ml">Email it to myself</a><p class="mute" style="margin-top:16px">${d.emailed?'We have also emailed this key to you. Check your spam folder if it is not in your inbox.':'We could not email the key automatically, so please copy it or save it now (buttons above). You can also get it later from Find my key.'} Lost it later? <a href="/find-key.html">Find my key</a>.</p><p class="mute">In Blender: sidebar (N) › CrowdForge › Licence › enter this email and key › Activate.</p>`;
+ box.querySelector('b').textContent=d.email;document.getElementById('k').textContent=d.key;
+ document.getElementById('c').onclick=e=>{navigator.clipboard.writeText(d.key);e.target.textContent='Copied'};
+ const txt='CrowdForge Pro licence\nEmail: '+d.email+'\nKey: '+d.key+'\n'+(d.expires?'Valid until: '+d.expires:'Lifetime licence')+'\n\nIn Blender: N > CrowdForge > Licence > enter this email and key > Activate.';
+ document.getElementById('sv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='CrowdForge-licence.txt';a.click()};
+ document.getElementById('ml').href='mailto:'+encodeURIComponent(d.email)+'?subject='+encodeURIComponent('My CrowdForge Pro licence key')+'&body='+encodeURIComponent(txt)}
+ catch(e){box.innerHTML='<h2>We could not confirm this payment.</h2><p class="lead"></p>';box.querySelector('p').textContent=(e.message||'')+' If you were charged, contact support with your Paystack reference.'}}
+ref?go(0):box.innerHTML='<h2>No payment reference found.</h2><p class="lead">Open this page from the Paystack redirect.</p>';
+</script></body></html>
