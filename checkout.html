@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Checkout | CrowdForge Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.co{max-width:980px;margin:0 auto;padding:34px 22px 70px;display:grid;gap:26px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+@media(max-width:860px){.co{grid-template-columns:minmax(0,1fr)}.co aside{order:-1}}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;color:var(--mute);font-size:.88rem}.steps b{color:var(--text)}.steps span{padding:4px 12px;border-radius:99px;border:1px solid var(--line)}.steps .on{background:var(--btn);color:#fff;border-color:transparent;font-weight:700}
+.g2{display:grid;gap:12px;grid-template-columns:1fr 1fr}@media(max-width:560px){.g2{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}label i{color:var(--mute);font-weight:400;font-style:normal}
+input,select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+input:focus,select:focus{outline:2px solid var(--wire);outline-offset:1px}
+.sum{position:sticky;top:20px}.sum .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.sum .tot{font:800 1.8rem "Bricolage Grotesque";margin:10px 0 2px}
+.opt{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.9rem;padding:12px;margin:8px 0 0;border:1px solid var(--line);border-radius:12px;cursor:pointer}.opt input{width:auto;margin-top:3px}.opt small{color:var(--mute)}.opt:has(input:checked){border-color:var(--wire);background:rgba(139,92,246,.10)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;font-weight:400;font-size:.92rem}.chk input{width:auto;margin-top:4px}
+@media(max-width:860px){.co aside.sum{position:static;top:auto}}
+</style></head><body>
+<nav><div class="wrap"><a class="logo" href="/">CrowdForge</a><a class="l" href="/#buy">← Change plan</a></div></nav>
+<main class="co">
+<section><div class="steps"><span>1 Email</span><span class="on">2 Your details</span><span>3 Pay</span></div>
+<h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">Your details</h1><p class="lead" style="margin-top:8px">So we can send your licence and look after you. Only the starred fields are needed.</p>
+<form id="f" class="card" style="margin-top:20px" novalidate>
+<div class="g2"><div><label for="fn">First name *</label><input id="fn" name="firstName" autocomplete="given-name" required maxlength="60"></div><div><label for="ln">Last name *</label><input id="ln" name="lastName" autocomplete="family-name" required maxlength="60"></div></div>
+<label for="em">Email * <i>(your licence key is made for this email)</i></label><input id="em" name="email" type="email" autocomplete="email" required>
+<label for="ph">Phone number <i>(optional)</i></label><input id="ph" name="phone" type="tel" autocomplete="tel" placeholder="+234 ..." maxlength="25">
+<div class="g2"><div><label for="co">Country <i>(optional)</i></label><input id="co" name="country" autocomplete="country-name" maxlength="60"></div><div><label for="st">State / region <i>(optional)</i></label><input id="st" name="state" autocomplete="address-level1" maxlength="60"></div></div>
+<div class="g2"><div><label for="ci">City <i>(optional)</i></label><input id="ci" name="city" autocomplete="address-level2" maxlength="60"></div><div><label for="zp">Zip / postal code <i>(optional)</i></label><input id="zp" name="zip" autocomplete="postal-code" maxlength="20"></div></div>
+<label for="ad">Address <i>(optional)</i></label><input id="ad" name="address" autocomplete="street-address" maxlength="200">
+<label class="chk"><input id="mk" type="checkbox"><span>Send me product news and updates (optional, you can unsubscribe any time).</span></label>
+<p class="err" id="err" role="alert"></p>
+<button class="btn" id="go" type="submit" style="width:100%;margin-top:6px;font-size:1.05rem">Checkout</button>
+<p class="mute" style="margin-top:12px;font-size:.84rem">Secure payment by Paystack. We use your details only for your licence, support and, if you ticked it, updates. We never sell them.</p>
+</form></section>
+<aside class="card sum"><h3>Order summary</h3>
+<label for="pl" style="margin-top:12px">Plan</label><select id="pl"><option value="monthly">Monthly · $5.99 / month</option><option value="quarterly">Quarterly · $14.99 / 3 months</option><option value="annual">Annual · $49.99 / year</option><option value="lifetime">Lifetime · $129.99 once</option></select>
+<div id="bill"><label style="margin-top:14px">How do you want to pay?</label>
+<label class="opt"><input type="radio" name="bl" value="renew" checked><span><b>Renew automatically</b><br><small>Card only. Charged each period. Cancel any time.</small></span></label>
+<label class="opt"><input type="radio" name="bl" value="once"><span><b>Pay once, no auto-renewal</b><br><small>Pay with card, bank transfer, USSD, OPay, Apple Pay or Google Pay. When your plan ends, you can renew at your own convenience.</small></span></label></div>
+<div class="row" style="margin-top:12px"><span>CrowdForge Pro</span><b id="sp">-</b></div>
+<div class="tot" id="st2">-</div><p class="mute" style="font-size:.84rem">Prices in USD, billed in Naira at checkout. Your licence key appears right after payment and is emailed to you.</p></aside>
+</main>
+<script>
+const PRICE={monthly:['$5.99','per month'],quarterly:['$14.99','every 3 months'],annual:['$49.99','per year'],lifetime:['$129.99','one-time payment']};
+const q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
+let plan=PRICE[q.get('plan')]?q.get('plan'):'annual';$('pl').value=plan;$('em').value=(q.get('email')||'').trim();
+function show(){plan=$('pl').value;$('bill').hidden=plan==='lifetime';$('sp').textContent=PRICE[plan][0];$('st2').textContent=PRICE[plan][0]+' '+'';$('st2').innerHTML=PRICE[plan][0]+' <small style="font:400 .9rem DM Sans;color:var(--mute)">'+PRICE[plan][1]+'</small>'}
+$('pl').onchange=show;document.querySelectorAll('input[name=bl]').forEach(r=>r.onchange=show);show();(q.get('email')?$('fn'):$('em')).focus();
+$('f').onsubmit=async e=>{e.preventDefault();const er=$('err'),b=$('go');er.textContent='';
+ const d={plan,email:$('em').value.trim(),firstName:$('fn').value.trim(),lastName:$('ln').value.trim(),phone:$('ph').value.trim(),country:$('co').value.trim(),state:$('st').value.trim(),city:$('ci').value.trim(),zip:$('zp').value.trim(),address:$('ad').value.trim(),marketing:$('mk').checked,renew:plan!=='lifetime'&&document.querySelector('input[name=bl]:checked').value==='renew'};
+ if(!d.firstName||!d.lastName){er.textContent='Please enter your first name and last name.';return}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){er.textContent='Please enter a valid email.';return}
+ b.disabled=true;b.textContent='Opening Paystack…';
+ try{const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const t=await r.text();let j;try{j=JSON.parse(t)}catch{throw new Error('The payment server is not responding. Please try again or contact support.')}
+  if(!r.ok)throw new Error(j.error||'Something went wrong.');location.href=j.url}
+ catch(x){er.textContent=x.message;b.disabled=false;b.textContent='Checkout'}};
+</script></body></html>
