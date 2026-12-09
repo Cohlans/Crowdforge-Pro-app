@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Contacts and invites | CrowdForge admin</title><link rel="stylesheet" href="/styles.css">
+<style>
+[hidden]{display:none!important}body{padding-bottom:70px}.wrap{max-width:1280px}.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0}.top h1{font-size:1.6rem;margin-right:auto}
+.btn.s{padding:8px 14px;font-size:.88rem}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{display:block;font:800 1.6rem "Bricolage Grotesque"}.stat span{color:var(--mute);font-size:.85rem}
+.grid2{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;align-items:start}@media(max-width:920px){.grid2{grid-template-columns:1fr}}
+.pan{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.pan h2{font-size:1.15rem;margin:0 0 4px}.pan p.sub{margin:0 0 14px}
+.sub{color:var(--mute);font-size:.84rem}label.l{display:block;font-size:.8rem;color:var(--mute);margin:12px 0 5px}
+.in,textarea.in,select.in{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.95rem}
+textarea.in{resize:vertical;min-height:120px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 140px}.row .btn{flex:0 0 auto}
+.msg{font-size:.88rem;margin-top:10px;min-height:1.2em}.ok{color:#6ff0b6}.err{color:#ff7a6b}
+.send{margin:16px 0;padding:18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(139,92,246,.14),rgba(217,70,239,.08))}
+.bar{height:10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:12px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--btn);transition:width .3s}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}.tools .in{flex:1 1 200px;width:auto}.tools select{flex:0 0 auto;width:auto}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}table.t{margin:0;border:0;min-width:640px;width:100%;border-collapse:collapse}table.t th,table.t td{padding:11px 13px;font-size:.9rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+table.t th{color:var(--mute);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}table.t tr:last-child td{border-bottom:0}
+.b{display:inline-block;padding:3px 11px;border-radius:99px;font-size:.78rem;font-weight:700}.b.new{background:#1d2a4a;color:#8fb4ff}.b.sent{background:#12372b;color:#6ff0b6}.b.failed{background:#40201f;color:#ff8d8a}.b.unsubscribed{background:#3a3a3a;color:#cfcfcf}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.mono{font-family:monospace;word-break:break-all}
+iframe.pv{width:100%;height:560px;border:1px solid var(--line);border-radius:12px;background:#f1eefb;margin-top:12px}
+
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px}.fg .in{margin:0}
+.b.subscriber{background:#2d2552;color:#d6c8ff}.sel{position:sticky;bottom:12px;z-index:5;display:none;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0;padding:12px 16px;border-radius:14px;border:1px solid var(--wire);background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.35)}.sel.on{display:flex}.sel b{margin-right:auto}
+td.ck,th.ck{width:34px;padding-right:0}input[type=checkbox]{width:18px;height:18px;accent-color:#8b5cf6}details.pm summary{cursor:pointer;color:var(--wire);font-weight:600;margin-top:12px}
+.nav a.btn{margin-left:0}
+</style></head><body><main class="wrap">
+<div id="login" class="card" style="max-width:420px;margin:90px auto"><h2 style="font-size:1.5rem">CrowdForge admin</h2><p class="mute" style="margin:8px 0 16px">Private. Enter your admin password.</p>
+<form id="lf"><input id="pw" class="in" type="password" autocomplete="current-password" placeholder="Admin password"><button class="btn" style="width:100%;margin-top:12px">Sign in</button></form><p class="err" id="le" role="alert"></p></div>
+<div id="app" hidden>
+<div class="top"><h1>Contacts and invites</h1><a class="btn ghost s" href="/admin">← Customers</a><button class="btn ghost s" id="rf">Refresh</button><button class="btn ghost s" id="lo">Sign out</button></div>
+<div class="stats" id="stats"></div>
+<div class="grid2" id="contacts">
+ <section class="pan"><h2 id="ctitle">1. Add a contact</h2><p class="sub">People you want to email: invites and newsletters. Paying subscribers stay on the Customers page. People who start checkout are added here automatically.</p>
+  <div class="fg"><input id="c_fn" class="in" placeholder="First name *" autocomplete="off"><input id="c_ln" class="in" placeholder="Last name *" autocomplete="off"><input id="c_em" class="in" type="email" placeholder="Email *" autocomplete="off"><input id="c_ph" class="in" placeholder="Phone (optional)"><input id="c_co" class="in" placeholder="Country (optional)"><input id="c_st" class="in" placeholder="State / region (optional)"><input id="c_ci" class="in" placeholder="City (optional)"><input id="c_zp" class="in" placeholder="Zip code (optional)"><input id="c_ad" class="in" placeholder="Address (optional)"><input id="c_tag" class="in" list="tags" placeholder="Source: TikTok, LinkedIn..."></div>
+  <datalist id="tags"><option>TikTok</option><option>LinkedIn</option><option>Instagram</option><option>YouTube</option><option>Referral</option></datalist>
+  <label class="l" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="c_mk" type="checkbox"> They agreed to receive updates</label>
+  <div class="row" style="margin-top:12px"><button class="btn" id="cb">Save contact</button><button class="btn ghost s" id="cc" hidden>Cancel edit</button></div><div class="msg" id="cm"></div>
+  <details class="pm"><summary>Add many at once (paste)</summary><p class="sub" style="margin-top:8px">One per line: <b>email, First name, Last name</b> or <b>Jane Doe &lt;jane@mail.com&gt;</b>. Duplicates are skipped.</p>
+   <textarea id="em" class="in" placeholder="jane@gmail.com, Jane, Doe&#10;Tunde Bello &lt;tunde@yahoo.com&gt;"></textarea><div class="row" style="margin-top:12px"><button class="btn ghost" id="add">Add pasted list</button></div><div class="msg" id="addm"></div></details></section>
+ <section class="pan" id="emailpan"><h2>2. The email</h2><p class="sub">The header image, a greeting with their first name (Hi Jane,), the button and the unsubscribe link are added for you. You can also type <b>{first}</b> in any field.</p>
+  <label class="l" for="t_subject">Subject</label><input id="t_subject" class="in">
+  <label class="l" for="t_heading">Heading</label><input id="t_heading" class="in">
+  <label class="l" for="t_intro">Line 1</label><textarea id="t_intro" class="in" style="min-height:64px"></textarea>
+  <label class="l" for="t_note">Line 2 (optional)</label><textarea id="t_note" class="in" style="min-height:84px"></textarea>
+  <label class="l" for="t_button">Button text</label><input id="t_button" class="in">
+  <div class="row" style="margin-top:14px"><button class="btn s" id="save">Save</button><button class="btn ghost s" id="prev">Preview</button><input id="to" class="in" type="email" placeholder="Send a test to..." style="flex:1 1 180px"><button class="btn ghost s" id="test">Send test</button></div>
+  <div class="msg" id="tm"></div><iframe class="pv" id="pv" title="Email preview" hidden></iframe></section>
+</div>
+<section class="send" id="send"><h2 style="font-size:1.15rem;margin:0 0 4px">3. Send</h2><p class="sub" style="margin:0 0 12px">Tick the contacts below and press <b>Send to selected</b>, or send to everyone new. People already invited are skipped, and paying subscribers and unsubscribed people are never emailed. A free Gmail account can send about 100 emails a day.</p>
+ <div class="row"><button class="btn" id="ss" disabled>Send to selected (0)</button><button class="btn ghost" id="sn">Send to all new</button><button class="btn ghost" id="sf">Retry failed</button><button class="btn ghost" id="stop" hidden>Stop</button></div>
+ <div class="bar"><i id="pb"></i></div><div class="sub" id="pt"></div></section>
+<div class="tools"><input id="q" class="in" placeholder="Search name, email, phone, city"><select id="fs" class="in"><option value="">All statuses</option><option value="new">New</option><option value="sent">Invited</option><option value="failed">Failed</option><option value="unsubscribed">Unsubscribed</option><option value="subscriber">Subscribers (paid)</option></select><select id="ft" class="in"><option value="">All sources</option></select><select id="fm" class="in"><option value="">Everyone</option><option value="1">Agreed to updates</option></select><button class="btn ghost s" id="sa">Select all shown</button><button class="btn ghost s" id="exp">Export CSV</button></div>
+<div class="tw"><table class="t"><thead><tr><th class="ck"><input type="checkbox" id="ca" aria-label="Select all shown"></th><th>Person</th><th>Phone and place</th><th>Source</th><th>Status</th><th>Last sent</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="sel" id="selbar"><b id="selt"></b><button class="btn s" id="ss2">Send to selected</button><button class="btn ghost s" id="sc">Clear</button></div>
+<p class="msg err" id="ae" role="alert"></p>
+</div></main>
+<script>
+let PW=sessionStorage.getItem('cfpw')||'',D={leads:[],template:{},stats:{}},STOP=false,BUSY=false,SEL=new Set(),EDIT='';
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(body){const r=await fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:PW,...body})});const j=await r.json().catch(()=>({error:'Bad reply'}));if(!r.ok)throw new Error(j.error||'Error');return j}
+const TK=['subject','heading','intro','note','button'];
+function tpl(){const t={};TK.forEach(k=>t[k]=$('t_'+k).value);return t}
+function fillTpl(){TK.forEach(k=>{if(document.activeElement!==$('t_'+k))$('t_'+k).value=D.template[k]||''})}
+const selectable=l=>!l.subscriber&&l.status!=='unsubscribed';
+const nameOf=l=>[l.firstName,l.lastName].filter(Boolean).join(' ');
+const placeOf=l=>[l.city,l.state,l.country].filter(Boolean).join(', ');
+const statusOf=l=>l.subscriber?'subscriber':l.status;
+function render(j,keepTpl){D=j;const s=j.stats,st=$('stats');st.innerHTML='';
+ [['Contacts',s.total],['New (not invited)',s.new],['Invited',s.sent],['Failed',s.failed],['Unsubscribed',s.unsubscribed],['Subscribers (paid)',s.subscribers||0]].forEach(([k,v])=>{const d=el('div','stat');d.append(el('b',0,v),el('span',0,k));st.append(d)});
+ const tags=[...new Set(j.leads.map(l=>l.tag).filter(Boolean))],ft=$('ft'),cur=ft.value;ft.innerHTML='<option value="">All sources</option>';tags.forEach(t=>{const o=el('option',0,t);o.value=t;ft.append(o)});ft.value=tags.includes(cur)?cur:'';
+ SEL=new Set([...SEL].filter(e=>j.leads.some(l=>l.email===e&&selectable(l))));
+ $('sn').textContent='Send to all new ('+s.new+')';$('sf').textContent='Retry failed ('+s.failed+')';$('sn').disabled=BUSY||!s.new;$('sf').disabled=BUSY||!s.failed;
+ if(!keepTpl)fillTpl();draw()}
+function when(t){return t?new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'-'}
+function shown(){const q=$('q').value.trim().toLowerCase(),f=$('fs').value,g=$('ft').value,m=$('fm').value;
+ return D.leads.filter(l=>(!f||statusOf(l)===f)&&(!g||l.tag===g)&&(!m||l.marketing)&&(!q||[l.email,nameOf(l),l.phone,placeOf(l)].join(' ').toLowerCase().includes(q)))}
+function updSel(){const n=SEL.size;$('ss').textContent='Send to selected ('+n+')';$('ss').disabled=BUSY||!n;$('selt').textContent=n+' selected';$('selbar').classList.toggle('on',n>0);$('ss2').disabled=BUSY||!n;
+ const sh=shown().filter(selectable);$('ca').checked=sh.length>0&&sh.every(l=>SEL.has(l.email))}
+function draw(){const tb=$('rows');tb.innerHTML='';const list=shown();
+ if(!list.length){const tr=el('tr'),td=el('td','sub',D.leads.length?'No one matches.':'No contacts yet. Add one above.');td.colSpan=7;tr.append(td);tb.append(tr);updSel();return}
+ list.forEach(l=>{const tr=el('tr'),ck=el('td','ck'),e=el('td');
+  const cb=el('input');cb.type='checkbox';cb.checked=SEL.has(l.email);cb.disabled=!selectable(l);cb.setAttribute('aria-label','Select '+l.email);cb.onchange=()=>{cb.checked?SEL.add(l.email):SEL.delete(l.email);updSel()};ck.append(cb);
+  const nm=nameOf(l);e.append(el('div',0,nm||'(no name)'));e.firstChild.style.fontWeight='700';e.append(el('div','mono',l.email));if(l.marketing)e.append(el('div','sub','Agreed to updates'));if(l.error)e.append(el('div','sub err',l.error));
+  const pl=el('td');pl.append(el('div',0,l.phone||'-'),el('div','sub',placeOf(l)));if(l.address||l.zip){const dt=el('details');dt.append(el('summary','sub','Address'),el('div','sub',[l.address,l.zip].filter(Boolean).join(', ')));pl.append(dt)}
+  const st=el('td'),s=statusOf(l);st.append(el('span','b '+s,s==='subscriber'?'Subscriber':s==='sent'?'Invited':s[0].toUpperCase()+s.slice(1)));
+  const ac=el('td'),box=el('div','acts');
+  if(selectable(l)){const b=el('button','btn ghost s',l.status==='sent'?'Resend':'Send');b.onclick=()=>one(l,l.status==='sent');box.append(b)}
+  const ed=el('button','btn ghost s','Edit');ed.onclick=()=>edit(l);box.append(ed);
+  const rm=el('button','btn ghost s','Remove');rm.onclick=()=>{if(confirm('Remove '+l.email+' from your contacts?'))run({action:'remove',email:l.email})};box.append(rm);ac.append(box);
+  tr.append(ck,e,pl,el('td',0,l.tag||'-'),st,el('td',0,when(l.sentAt)),ac);tb.append(tr)});updSel()}
+function edit(l){EDIT=l.email;$('ctitle').textContent='Edit contact';const m={c_fn:'firstName',c_ln:'lastName',c_em:'email',c_ph:'phone',c_co:'country',c_st:'state',c_ci:'city',c_zp:'zip',c_ad:'address',c_tag:'tag'};
+ for(const[i,k]of Object.entries(m))$(i).value=l[k]||'';$('c_mk').checked=!!l.marketing;$('c_em').readOnly=true;$('cc').hidden=false;$('contacts').scrollIntoView({behavior:'smooth'});$('c_fn').focus()}
+function clearForm(){EDIT='';$('ctitle').textContent='1. Add a contact';['c_fn','c_ln','c_em','c_ph','c_co','c_st','c_ci','c_zp','c_ad','c_tag'].forEach(i=>$(i).value='');$('c_mk').checked=false;$('c_em').readOnly=false;$('cc').hidden=true}
+async function run(b){$('ae').textContent='';try{render(await api(b),true)}catch(x){$('ae').textContent=x.message}}
+async function one(l,force){if(force&&!confirm('Send the invite to '+l.email+' again?'))return;await run({action:'send',email:l.email,force:!!force})}
+async function queue(list,label,again){if(BUSY||!list.length)return;if(!confirm(label+' to '+list.length+' '+(list.length>1?'people':'person')+'?'))return;
+ BUSY=true;STOP=false;$('stop').hidden=false;$('sn').disabled=$('sf').disabled=$('ss').disabled=$('ss2').disabled=true;$('ae').textContent='';let done=0,fail=0,why='';
+ for(const l of list){if(STOP)break;$('pt').textContent='Sending '+(done+fail+1)+' of '+list.length+': '+l.email;
+  try{D=await api({action:'send',email:l.email,force:l.status==='failed'||(again&&l.status==='sent')});done++;SEL.delete(l.email)}catch(x){fail++;why=x.message;if(/too many|quota|limit/i.test(x.message)){break}}
+  $('pb').style.width=Math.round((done+fail)/list.length*100)+'%';await sleep(1200)}
+ BUSY=false;$('stop').hidden=true;$('pt').textContent=(STOP?'Stopped. ':'Finished. ')+done+' sent'+(fail?', '+fail+' failed'+(why?' ('+why+')':''):'')+'.';
+ try{render(await api({action:'list'}),true)}catch(x){}}
+const chosen=()=>D.leads.filter(l=>SEL.has(l.email)&&selectable(l));
+function sendSel(){const l=chosen(),again=l.filter(x=>x.status==='sent').length;queue(l,'Send the invite'+(again?' ('+again+' already got it and will get it again)':''),true)}
+$('ss').onclick=sendSel;$('ss2').onclick=sendSel;$('sc').onclick=()=>{SEL.clear();draw()};
+$('sn').onclick=()=>queue(D.leads.filter(l=>l.status==='new'&&selectable(l)),'Send the invite');
+$('sf').onclick=()=>queue(D.leads.filter(l=>l.status==='failed'&&selectable(l)),'Retry the invite');
+$('stop').onclick=()=>{STOP=true};
+$('ca').onchange=e=>{shown().filter(selectable).forEach(l=>e.target.checked?SEL.add(l.email):SEL.delete(l.email));draw()};
+$('sa').onclick=()=>{shown().filter(selectable).forEach(l=>SEL.add(l.email));draw()};
+$('cb').onclick=async()=>{$('cm').className='msg';$('cm').textContent='';try{const j=await api({action:'contact',email:$('c_em').value,firstName:$('c_fn').value,lastName:$('c_ln').value,phone:$('c_ph').value,country:$('c_co').value,state:$('c_st').value,city:$('c_ci').value,zip:$('c_zp').value,address:$('c_ad').value,tag:$('c_tag').value,marketing:$('c_mk').checked});render(j,true);clearForm();$('cm').className='msg ok';$('cm').textContent='Saved.'}catch(x){$('cm').className='msg err';$('cm').textContent=x.message}};
+$('cc').onclick=clearForm;
+$('add').onclick=async()=>{$('addm').className='msg';$('addm').textContent='';try{const j=await api({action:'add',emails:$('em').value,tag:$('c_tag').value});render(j,true);$('em').value='';$('addm').className='msg ok';$('addm').textContent='Added '+j.added+(j.duplicates?', skipped '+j.duplicates+' already on the list':'')+'.'}catch(x){$('addm').className='msg err';$('addm').textContent=x.message}};
+$('save').onclick=async()=>{$('tm').className='msg';try{render(await api({action:'template',template:tpl()}));$('tm').className='msg ok';$('tm').textContent='Saved.'}catch(x){$('tm').className='msg err';$('tm').textContent=x.message}};
+$('prev').onclick=async()=>{try{const j=await api({action:'preview',template:tpl()});$('pv').hidden=false;$('pv').srcdoc=j.html;$('tm').textContent='Subject: '+j.subject;$('tm').className='msg'}catch(x){$('tm').className='msg err';$('tm').textContent=x.message}};
+$('test').onclick=async()=>{$('tm').className='msg';$('tm').textContent='Sending test...';try{await api({action:'test',to:$('to').value,template:tpl()});$('tm').className='msg ok';$('tm').textContent='Test sent to '+$('to').value+'. Check the inbox and spam.'}catch(x){$('tm').className='msg err';$('tm').textContent=x.message}};
+$('exp').onclick=()=>{const rows=[['first_name','last_name','email','phone','country','state','city','zip','address','agreed_to_updates','source','status','added','last_invited']];D.leads.forEach(l=>rows.push([l.firstName,l.lastName,l.email,l.phone,l.country,l.state,l.city,l.zip,l.address,l.marketing?'yes':'no',l.tag,statusOf(l),l.addedAt,l.sentAt]));
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='crowdforge-contacts-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
+async function load(){try{render(await api({action:'list'}));$('login').hidden=true;$('app').hidden=false}catch(x){sessionStorage.removeItem('cfpw');$('login').hidden=false;$('app').hidden=true;$('le').textContent=PW?x.message:''}}
+$('lf').onsubmit=e=>{e.preventDefault();PW=$('pw').value;sessionStorage.setItem('cfpw',PW);load()};
+$('rf').onclick=load;$('lo').onclick=()=>{sessionStorage.removeItem('cfpw');PW='';location.reload()};$('q').oninput=draw;$('fs').onchange=draw;$('ft').onchange=draw;$('fm').onchange=draw;
+if(PW)load();
+</script></body></html>
