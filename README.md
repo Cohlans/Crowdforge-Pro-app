@@ -56,3 +56,4 @@ In `/admin.html` every customer shows name, email, phone, place (city, state, co
 
 ## Email header
 `email-header.png` (1200 x 400) is used in the licence email and the invite email. Replace the file to change it; keep the same name and shape.
+
